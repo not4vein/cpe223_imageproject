@@ -101,3 +101,62 @@ int writeImage(const char *filename, unsigned char image[][MAX_WIDTH],
     return 1;
 }
 
+/* Putting functions into image_io file bc i lowkey forgot how to make the header/c file for them lol */
+
+void lowPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height) {
+    for (int i = 0; i < height; ++i) {
+        for (int r = 0; r < width; ++r) {
+            output[i][r] = image[i][r];
+        }
+    }
+
+   //essentially what low pass is doing (no array)
+   for (int i = 1; i < height; i++) {
+        for (int r = 1; r < width; r++) {
+            int sum = 0;
+
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    sum += image[i + j][r + k];
+                }
+            }
+
+            output[i][r] = sum / 9;
+        }
+   }
+}
+
+void highPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height) {
+     int highPassArray[3][3] = {    //high pass kernel
+        {0, -1, 0},
+        {-1, 4, -1},
+        {0, -1, 0}
+    };
+
+    //same as low pass, but multiplying each iteration by each block in the kernel instead of dividing by 9
+    for (int i = 0; i < height; ++i) {
+        for (int r = 0; r < width; ++r) {
+            output[i][r] = image [i][r];
+        }
+    }
+
+    for (int i = 1; i < height; i++) {
+        for (int r = 1; r < width; r++) {
+            int sum = 0;
+
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    sum += image[i + j][r + k] * highPassArray[j + 1][k + 1];
+                }
+            }
+
+            output[i][r] = sum;
+        }
+   }
+
+   /* Apparently there is such a thing as invalid pixels that require clamping, which could be an issue
+      but we're given the images so I don't think there will be invalid pixels. */
+
+
+}
+
