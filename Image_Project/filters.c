@@ -2,7 +2,6 @@
 #include <string.h>
 #include <ctype.h>
 #include <stdlib.h>
-#include <time.h>
 #include "filters.h"
 
 void lowPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height) {
@@ -48,17 +47,13 @@ void highPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MA
 
             for (int j = -1; j <= 1; j++) {
                 for (int k = -1; k <= 1; k++) {
-                    sum += image[i + j][r + k] * highPassArray[j + 1][k + 1];
+                    sum += image[i + j][r + k] * highPassArray[j + 1][k + 1];   //here is where the multiplication is happening in each block of the kernel
                 }
             }
 
             output[i][r] = sum;
         }
    }
-
-   /* Apparently there is such a thing as invalid pixels that require clamping, which could be an issue
-      but we're given the images so I don't think there will be invalid pixels (?) */
-
 
 }
 
@@ -68,20 +63,20 @@ void histogramEqualization (unsigned char image[][MAX_WIDTH], unsigned char outp
     int totalPixels = width * height;
     int runningTotal = 0;
 
-    // Count how many pixels have each shade of gray.
+    //counts how many pixels have each shade of gray
     for (int i = 0; i < height; i++) {
         for (int r = 0; r < width; r++) {
             histogram[image[i][r]]++;
         }
     }
 
-    // The running total includes every pixel at this shade or darker.
+    //the running total includes every pixel at this shade or darker
     for (int shade = 0; shade < 256; shade++) {
         runningTotal += histogram[shade];
         newShade[shade] = runningTotal * 255 / totalPixels;
     }
 
-    // Look up the new shade for each pixel.
+    //looks up the new shade for each pixel
     for (int i = 0; i < height; i++) {
         for (int r = 0; r < width; r++) {
             output[i][r] = newShade[image[i][r]];
@@ -92,9 +87,9 @@ void histogramEqualization (unsigned char image[][MAX_WIDTH], unsigned char outp
 void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height, int kValue) {
     int centroids[kValue];
     int count[kValue];
-    int changed;
+
     int maxIterations = 100;
-    //
+    //uses long because
     long long sum[kValue];
 
     //randomizes centroids
@@ -110,11 +105,12 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
             count [j] = 0;
         }
 
-        //used a similar setup to the low/high pass filters with nested for loops
+        //used a similar setup to the low/high pass filters with nested for loops, but assigns pixels to clusters instead
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 int pixel = image[row][col];
                 int closest = 0;
+                //abs is absolute value
                 int minDistance = abs(pixel - centroids[0]);
 
                 //compares pixel to each centroid
@@ -133,7 +129,6 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
             }
         }
 
-        changed = 0;
 
         //recalculating centroids
         for (int i = 0; i < kValue; i++) {
@@ -142,18 +137,18 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
 
                 if (newCentroid != centroids[i]) {
                     centroids [i] = newCentroid;
-                    changed = 1;
                 }
             }
         }
 
+        //same setup used for assigning pixels to clusters
         for (int row = 0; row < height; row++) {
             for (int col = 0; col < width; col++) {
                 int pixel = image[row][col];
                 int closest = 0;
                 int minDistance = abs(pixel - centroids[0]);
 
-                //compares pixel to each centroid
+                //compares pixel to each centroid again
                 for (int i = 0; i < kValue; i++) {
                     int distance = abs(pixel - centroids[i]);
 
@@ -163,7 +158,7 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
                     }
                 }
 
-                output[row][col] = centroids[closest];
+                output[row][col] = centroids[closest];  //finally outputs the image after filtering
             }
         }
     }

@@ -8,8 +8,17 @@ int main()
     //input/output variables
     static unsigned char image[MAX_HEIGHT][MAX_WIDTH];
     static unsigned char output[MAX_HEIGHT][MAX_WIDTH];
-    int width = 0, height = 0, i, r, j, k, choice;
-    double sum, avg;
+    int width = 0, height = 0, choice;
+
+    //arrays storing file name and pathway
+    char fileName[100];
+    char filePath[200];
+
+    printf("Select Image (Name): ");
+    scanf("%99s", fileName);
+
+    //snprintf allows for the file pathway to be stored in an array to be used in readImage()
+    snprintf(filePath, sizeof(filePath), "images/%s", fileName);
 
     printf("1. Low Pass Filter\n");
     printf("2. High Pass Filter\n");
@@ -19,36 +28,41 @@ int main()
     scanf("%d", &choice);
 
 
-    //cat.jpg is being used as a placeholder until image selection is added
-    if (!readImage("images/cat.jpg", image, &width, &height)) {
-        printf("Error loading image.\n");
+    //allows for readImage to function, but also checks if one of the correct images is selected
+    if (!readImage(filePath, image, &width, &height)) {
+        printf("Please select a correct image from images folder.\n");
         return 1;
     }
 
     //bonus stuff not added
+    //switch case allows for selected choice
     switch (choice) {
     case 1:
         printf("\nLow Pass Filter selected.");
         lowPassFilter(image, output, width, height);
+        printf("\nProcessing Image...");
         break;
     case 2:
-        highPassFilter(image, output, width, height);
         printf("\nHigh Pass Filter selected.");
+        highPassFilter(image, output, width, height);
+        printf("\nProcessing Image...");
         break;
     case 3:
         printf("\nHistogram Equalization selected.");
         histogramEqualization(image, output, width, height);
+        printf("\nProcessing Image...");
         break;
     case 4:
         printf("\nGrayscale Segmentation selected.");
         grayscaleSegment(image, output, width, height, 3);
+        printf("\nProcessing Image...");
         break;
     default:
         printf("\nInvalid selection.");
     }
 
 
-
+    //same as the readImage function, just checks if the image can actually be saved or not.
    if (!writeImage("images/output.png", output, width, height)) {
         printf("Error saving image.\n");
         return 1;

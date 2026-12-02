@@ -26,10 +26,5 @@ int readImage(const char *filename, unsigned char image[][MAX_WIDTH],
  * Returns 1 on success, 0 on failure. */
 int writeImage(const char *filename, unsigned char image[][MAX_WIDTH],
                int width, int height);
-/* Putting functions into image_io file bc i lowkey forgot how to make the header/c file for them lol */
-
-void lowPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height);
-
-void highPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height);
 
 #endif
