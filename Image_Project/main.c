@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "image_io.h"
+#include "filters.h"
 
 int main()
 {
@@ -14,12 +15,12 @@ int main()
     printf("2. High Pass Filter\n");
     printf("3. Histogram Equalization\n");
     printf("4. Grayscale Segmentation\n");
-    printf("\nChoose (1-4): %d", choice);
+    printf("\nChoose (1-4): ");
     scanf("%d", &choice);
 
 
     //cat.jpg is being used as a placeholder until image selection is added
-    if (!readImage("C:/Users/epicn/Documents/cpe223_imageproject/Image_Project/images/cat.jpg", image, &width, &height)) {
+    if (!readImage("images/cat.jpg", image, &width, &height)) {
         printf("Error loading image.\n");
         return 1;
     }
@@ -36,9 +37,11 @@ int main()
         break;
     case 3:
         printf("\nHistogram Equalization selected.");
+        histogramEqualization(image, output, width, height);
         break;
     case 4:
         printf("\nGrayscale Segmentation selected.");
+        grayscaleSegment(image, output, width, height, 3);
         break;
     default:
         printf("\nInvalid selection.");
@@ -46,10 +49,11 @@ int main()
 
 
 
-   if (!writeImage("C:/Users/epicn/Documents/cpe223_imageproject/Image_Project/images/output.png", output, width, height)) {
+   if (!writeImage("images/output.png", output, width, height)) {
         printf("Error saving image.\n");
         return 1;
     }
 
+   printf("\nImage saved to images/output.png\n");
    return 0;
 }

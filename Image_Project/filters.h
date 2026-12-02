@@ -8,6 +8,8 @@ void lowPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX
 
 void highPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height);
 
+void histogramEqualization (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_WIDTH], int width, int height);
+
 void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height, int kValue);
 
 

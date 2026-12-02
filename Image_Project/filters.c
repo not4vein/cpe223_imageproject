@@ -62,6 +62,33 @@ void highPassFilter (unsigned char image[][MAX_WIDTH], unsigned char output[][MA
 
 }
 
+void histogramEqualization (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_WIDTH], int width, int height) {
+    int histogram[256] = {0};
+    int newShade[256];
+    int totalPixels = width * height;
+    int runningTotal = 0;
+
+    // Count how many pixels have each shade of gray.
+    for (int i = 0; i < height; i++) {
+        for (int r = 0; r < width; r++) {
+            histogram[image[i][r]]++;
+        }
+    }
+
+    // The running total includes every pixel at this shade or darker.
+    for (int shade = 0; shade < 256; shade++) {
+        runningTotal += histogram[shade];
+        newShade[shade] = runningTotal * 255 / totalPixels;
+    }
+
+    // Look up the new shade for each pixel.
+    for (int i = 0; i < height; i++) {
+        for (int r = 0; r < width; r++) {
+            output[i][r] = newShade[image[i][r]];
+        }
+    }
+}
+
 void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][MAX_HEIGHT], int width, int height, int kValue) {
     int centroids[kValue];
     int count[kValue];
@@ -101,7 +128,7 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
                 }
 
                 sum[closest] += pixel;
-                count[closest] + 1;
+                count[closest]++;
 
             }
         }
