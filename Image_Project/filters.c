@@ -89,7 +89,7 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
     int count[kValue];
 
     int maxIterations = 100;
-    //uses long because
+    //uses long because sum val is extremely big
     long long sum[kValue];
 
     //randomizes centroids
@@ -110,7 +110,7 @@ void grayscaleSegment (unsigned char image[][MAX_WIDTH], unsigned char output[][
             for (int col = 0; col < width; col++) {
                 int pixel = image[row][col];
                 int closest = 0;
-                //abs is absolute value
+                //abs is absolute difference, from stdlib.h
                 int minDistance = abs(pixel - centroids[0]);
 
                 //compares pixel to each centroid

@@ -20,17 +20,24 @@ int main()
     //snprintf allows for the file pathway to be stored in an array to be used in readImage()
     snprintf(filePath, sizeof(filePath), "images/%s", fileName);
 
-    printf("1. Low Pass Filter\n");
-    printf("2. High Pass Filter\n");
-    printf("3. Histogram Equalization\n");
-    printf("4. Grayscale Segmentation\n");
-    printf("\nChoose (1-4): ");
-    scanf("%d", &choice);
+    //do-while has menu input validation
+    do {
+        printf("1. Low Pass Filter\n");
+        printf("2. High Pass Filter\n");
+        printf("3. Histogram Equalization\n");
+        printf("4. Grayscale Segmentation\n");
+        printf("\nChoose (1-4): ");
+        scanf("%d", &choice);
 
+        //if choice isn't between 1-4, it allows you to select again
+        if (choice < 1 || choice > 4) {
+            printf("Invalid selection. Try again.\n");
+        }
+    } while (choice < 1 || choice > 4);
 
     //allows for readImage to function, but also checks if one of the correct images is selected
     if (!readImage(filePath, image, &width, &height)) {
-        printf("Please select a correct image from images folder.\n");
+        printf("Please retry and select a correct image from images folder.\n");
         return 1;
     }
 
